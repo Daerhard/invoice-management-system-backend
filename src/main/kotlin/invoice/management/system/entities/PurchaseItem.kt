@@ -27,13 +27,11 @@ data class PurchaseItem(
     val price: Double,
 
     @ManyToOne
-    @JoinColumns(
-        value = [
-            JoinColumn(name = "card_id_konami_set", referencedColumnName = "konami_set"),
-            JoinColumn(name = "card_id_konami_number", referencedColumnName = "konami_number")
-        ]
-    )
+    @JoinColumn(name = "card_id", nullable = false)
     val card: Card,
+
+    @Column(name = "language")
+    val language: String,
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

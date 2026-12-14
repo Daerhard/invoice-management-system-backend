@@ -64,7 +64,8 @@ class EntityFactory {
             condition: String = "new",
             price: Double = 1.0,
             isFirstEdition: Boolean = true,
-            card: Card = createCard()
+            card: Card = createCard(),
+            language: String = "German",
         ) = OrderItem(
             id = id,
             cardmarketOrder = cardmarketOrder,
@@ -72,23 +73,28 @@ class EntityFactory {
             condition = condition,
             price = price,
             isFirstEdition = isFirstEdition,
-            card = card
+            card = card,
+            language = language,
         )
 
         fun createCard(
-            cardId: CardId = CardId("25th Anniversary Tin: Dueling Mirrors", "147"),
+            id: Long? = null,
+            konamiSet: String = "25th Anniversary Tin: Dueling Mirrors",
+            konamiNumber: String = "147",
+            version: String? = null,
             completeDescription: String = "1x Trident Dragion (25th Anniversary Tin: Dueling Mirrors) - 147 - Secret Rare - NM - German - FirstEd - 12,80 EUR",
             productName: String = "Trident Dragion",
             name: String = "Dreiköpfiger Drache",
-            language: String = "German",
             rarity: String = "Secret Rare",
             productId: Long = 788591
         ) = Card(
-            cardId = cardId,
+            id = id,
+            konamiSet = konamiSet,
+            konamiNumber = konamiNumber,
+            version = version,
             completeDescription = completeDescription,
             productName = productName,
             name = name,
-            language = language,
             rarity = rarity,
             productId = productId,
         )

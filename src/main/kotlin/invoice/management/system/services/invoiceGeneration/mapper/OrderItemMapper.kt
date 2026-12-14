@@ -9,6 +9,7 @@ fun OrderItem.toDto() : OrderItemDto {
         count = count,
         condition = condition,
         price = price,
+        language = language,
         card = card.toDto()
     )
 }

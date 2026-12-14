@@ -2,6 +2,11 @@ package invoice.management.system.services.orderItemDescription
 
 class OrderItemDescriptionService {
 
+    companion object {
+        // "(V.2 - Starlight Rare)" in the title marks one version of a set number.
+        private val VERSION_REGEX = Regex("""\((V\.\d+) - [^)]*\)""")
+    }
+
     fun getDescriptionDetails(orderItemDescription: String): DescriptionDetail {
         val descriptionSplit = splitDescriptionDetail(orderItemDescription)
         val splitItemDetails = descriptionSplit.itemDetails.split("-")
@@ -9,6 +14,7 @@ class OrderItemDescriptionService {
         val itemCount = getItemCount(descriptionSplit.itemCountTitle)
         val itemTitle = getItemTitle(descriptionSplit.itemCountTitle)
         val itemName = getItemName(itemTitle)
+        val itemVersion = getVersion(itemTitle)
         val itemKonamiSet = getKonamiSet(itemTitle)
         val itemNumber = getItemNumber(splitItemDetails)
         val itemRarity = getRarity(splitItemDetails)
@@ -22,6 +28,7 @@ class OrderItemDescriptionService {
             productName = itemName,
             konamiSet = itemKonamiSet,
             productNumber = itemNumber,
+            version = itemVersion,
             language = itemLanguage,
             condition = itemCondition,
             rarity = itemRarity,
@@ -52,6 +59,10 @@ class OrderItemDescriptionService {
 
     private fun getItemName(itemTitle: String): String {
         return itemTitle.split("(")[0].trim()
+    }
+
+    private fun getVersion(itemTitle: String): String? {
+        return VERSION_REGEX.find(itemTitle)?.groupValues?.get(1)
     }
 
     private fun getKonamiSet(itemTitle: String): String {
@@ -118,6 +129,7 @@ data class DescriptionDetail(
     val productName: String,
     val konamiSet: String,
     val productNumber: String,
+    val version: String?,
     val language: String,
     val condition: String,
     val rarity: String,
