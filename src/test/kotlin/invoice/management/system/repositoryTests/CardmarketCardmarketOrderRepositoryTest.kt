@@ -53,6 +53,7 @@ class CardmarketCardmarketOrderRepositoryTest : RepositoryTest() {
         assertEquals(orderItem.condition, fetchedOrderItem?.condition)
         assertEquals(orderItem.price, fetchedOrderItem?.price)
         assertEquals(orderItem.isFirstEdition, fetchedOrderItem?.isFirstEdition)
+        assertEquals(orderItem.language, fetchedOrderItem?.language)
     }
 
     @Test

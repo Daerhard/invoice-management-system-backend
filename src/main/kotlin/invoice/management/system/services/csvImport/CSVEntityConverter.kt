@@ -5,7 +5,6 @@ import invoice.management.system.repositories.CardRepository
 import invoice.management.system.repositories.CardmarketOrderRepository
 import invoice.management.system.repositories.CardmarketPurchaseRepository
 import invoice.management.system.repositories.CustomerRepository
-import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -114,12 +113,8 @@ class CSVEntityConverter(
                 condition = descriptionDetail.condition,
                 price = descriptionDetail.price,
                 isFirstEdition = descriptionDetail.isFirstEdition,
-                card = cardRepository.findByIdOrNull(
-                    CardId(
-                        descriptionDetail.konamiSet,
-                        descriptionDetail.productNumber
-                    )
-                ) ?: createCard(orderProduct)
+                card = findOrCreateCard(orderProduct),
+                language = descriptionDetail.language,
             )
         }
     }
@@ -137,14 +132,15 @@ class CSVEntityConverter(
                 condition = descriptionDetail.condition,
                 price = descriptionDetail.price,
                 isFirstEdition = descriptionDetail.isFirstEdition,
-                card = cardRepository.findByIdOrNull(
-                    CardId(
-                        descriptionDetail.konamiSet,
-                        descriptionDetail.productNumber
-                    )
-                ) ?: createCard(orderProduct)
+                card = findOrCreateCard(orderProduct),
+                language = descriptionDetail.language,
             )
         }
+    }
+
+    // A card is one Cardmarket product: each productId gets its own card with its own version and rarity.
+    private fun findOrCreateCard(orderProduct: OrderProduct): Card {
+        return cardRepository.findByProductId(orderProduct.productId) ?: createCard(orderProduct)
     }
 
     private fun createCard(orderProduct: OrderProduct): Card {
@@ -152,14 +148,12 @@ class CSVEntityConverter(
 
         return cardRepository.save(
             Card(
-                CardId(
-                    konamiSet = descriptionDetail.konamiSet,
-                    konamiNumber = descriptionDetail.productNumber
-                ),
+                konamiSet = descriptionDetail.konamiSet,
+                konamiNumber = descriptionDetail.productNumber,
+                version = descriptionDetail.version,
                 completeDescription = orderProduct.description,
                 productName = descriptionDetail.productName,
                 name = orderProduct.localizedName,
-                language = descriptionDetail.language,
                 rarity = descriptionDetail.rarity,
                 productId = orderProduct.productId
             )

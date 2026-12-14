@@ -29,6 +29,7 @@ fun PurchaseItem.toDto(): PurchaseItemDto {
         condition = condition,
         price = price,
         isFirstEdition = isFirstEdition,
+        language = language,
         card = card.toPurchaseItemCardDto()
     )
 }

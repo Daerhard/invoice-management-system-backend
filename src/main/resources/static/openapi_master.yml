@@ -103,8 +103,6 @@ components:
       $ref: "./openapi_customers_users_orders.yml#/components/schemas/orderItem"
     card:
       $ref: "./openapi_customers_users_orders.yml#/components/schemas/card"
-    cardId:
-      $ref: "./openapi_customers_users_orders.yml#/components/schemas/cardId"
     invoice:
       $ref: "./openapi_customers_users_orders.yml#/components/schemas/invoice"
     responseMessage:

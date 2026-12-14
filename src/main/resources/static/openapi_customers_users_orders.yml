@@ -419,6 +419,9 @@ components:
           type: number
           format: double
           description: Price of the individual item.
+        language:
+          type: string
+          description: Language of the card in this item (e.g., German, English).
         card:
           $ref: '#/components/schemas/card'
       required:
@@ -427,13 +430,26 @@ components:
         - condition
         - price
         - card
+        - language
 
     card:
       type: object
-      description: Card object
+      description: One Cardmarket product. The versions (V.1, V.2, ...) of one set number are separate cards.
       properties:
         id:
-          $ref: '#/components/schemas/cardId'
+          type: integer
+          format: int64
+          description: Unique identifier of the card.
+        konamiSet:
+          type: string
+          description: Konami set identifier of the card.
+        konamiNumber:
+          type: string
+          description: Card number within the Konami set.
+        version:
+          type: string
+          nullable: true
+          description: Version of the set number (e.g., V.2). Empty when the set number has one version only.
         complete_description:
           type: string
           description: Detailed description of the card.
@@ -443,37 +459,21 @@ components:
         name:
           type: string
           description: Name of the card.
-        language:
-          type: string
-          description: Language of the card.
         rarity:
           type: string
-          description: Rarity level of the card.
+          description: Rarity of this version of the card.
         product_id:
           type: integer
           format: int64
-          description: Identifier of the associated product.
+          description: Cardmarket product ID. Unique per card.
       required:
         - id
+        - konamiSet
+        - konamiNumber
         - product_name
         - name
-        - language
         - rarity
         - product_id
-
-    cardId:
-      type: object
-      description: Composite key for the Card entity.
-      properties:
-        konamiSet:
-          type: string
-          description: Konami set identifier of the card.
-        number:
-          type: string
-          description: Unique card number within the Konami set.
-      required:
-        - konamiSet
-        - number
 
     invoice:
       type: object

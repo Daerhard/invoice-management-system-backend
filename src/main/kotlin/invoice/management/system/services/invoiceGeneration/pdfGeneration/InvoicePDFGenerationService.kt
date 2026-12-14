@@ -109,9 +109,7 @@ class InvoicePDFGenerationService {
 
     private fun createArticleRow(orderTable: Table, orderItem: OrderItem) {
         val count = orderItem.count.toString()
-        val card = orderItem.card
-        val isfirstEdition = if (orderItem.isFirstEdition) " - 1. Edition" else ""
-        val description = "${card.productName} - (${card.cardId.konamiSet}) - ${card.cardId.konamiNumber} - ${orderItem.card.rarity} - ${orderItem.condition}${isfirstEdition}"
+        val description = createArticleDescription(orderItem)
         val singlePrice = String.format("%.2f", orderItem.price)
         val totalPrice =  String.format("%.2f", (orderItem.price * orderItem.count))
 
@@ -119,6 +117,13 @@ class InvoicePDFGenerationService {
         orderTable.addCell(createCell(description).setBorderRight(SolidBorder(0.5f)).setMaxWidth(40f))
         orderTable.addCell(createCell("$singlePrice €").setBorderRight(SolidBorder(0.5f)))
         orderTable.addCell(createCell("$totalPrice €"))
+    }
+
+    // Shows the rarity of the card's own version; language and version are not printed.
+    fun createArticleDescription(orderItem: OrderItem): String {
+        val card = orderItem.card
+        val isfirstEdition = if (orderItem.isFirstEdition) " - 1. Edition" else ""
+        return "${card.productName} - (${card.konamiSet}) - ${card.konamiNumber} - ${card.rarity} - ${orderItem.condition}${isfirstEdition}"
     }
 
     private fun createEmptyBorderRow(orderTable: Table, isArticleRowEnd: Boolean){
