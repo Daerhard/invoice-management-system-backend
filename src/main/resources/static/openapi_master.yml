@@ -107,6 +107,8 @@ components:
       $ref: "./openapi_customers_users_orders.yml#/components/schemas/invoice"
     responseMessage:
       $ref: "./openapi_customers_users_orders.yml#/components/schemas/responseMessage"
+    importResult:
+      $ref: "./openapi_customers_users_orders.yml#/components/schemas/importResult"
 
     # Purchase Invoices, Refunds and Supplies
     purchaseInvoice:

@@ -2,7 +2,7 @@ package invoice.management.system.services.csvImport
 
 import invoice.management.system.api.CardmarketPurchasesApiDelegate
 import invoice.management.system.model.CardmarketPurchaseDto
-import invoice.management.system.model.CreateRefund400ResponseDto
+import invoice.management.system.model.ImportResultDto
 import invoice.management.system.model.ResponseMessageDto
 import invoice.management.system.repositories.CardmarketPurchaseRepository
 import invoice.management.system.services.invoiceGeneration.mapper.toDto
@@ -20,26 +20,43 @@ class CardmarketPurchaseService(
     private val cardmarketPurchaseRepository: CardmarketPurchaseRepository,
 ) : CardmarketPurchasesApiDelegate {
 
-    override fun importCSVPurchaseData(file: Resource?): ResponseEntity<CreateRefund400ResponseDto> {
+    override fun importCSVPurchaseData(replaceItems: Boolean, file: Resource?): ResponseEntity<ImportResultDto> {
         if (file == null) {
-            return ResponseEntity(CreateRefund400ResponseDto("No file provided"), HttpStatus.BAD_REQUEST)
+            return ResponseEntity(ImportResultDto("No file provided"), HttpStatus.BAD_REQUEST)
         }
 
         val validationErrors = csvSchemaValidationService.validatePurchaseSchema(file)
         if (validationErrors.isNotEmpty()) {
             return ResponseEntity(
-                CreateRefund400ResponseDto("CSV schema validation failed:$validationErrors"),
+                ImportResultDto("CSV schema validation failed:$validationErrors"),
                 HttpStatus.BAD_REQUEST
             )
         }
 
         return try {
             val csvPurchases = csvTranslationService.translatePurchases(file)
-            csvEntityConverter.convertCSVPurchases(csvPurchases)
-            ResponseEntity(CreateRefund400ResponseDto("CSV file import was successful"), HttpStatus.CREATED)
+            csvEntityConverter.convertCSVPurchases(csvPurchases, replaceItems)
+            ResponseEntity(
+                ImportResultDto(
+                    message = "CSV file import was successful",
+                    notInFile = findPurchasesNotInFile(file.filename, csvPurchases),
+                ),
+                HttpStatus.CREATED
+            )
         } catch (ex: Exception) {
-            ResponseEntity(CreateRefund400ResponseDto(ex.message), HttpStatus.BAD_REQUEST)
+            ResponseEntity(ImportResultDto(ex.message ?: "CSV file import failed"), HttpStatus.BAD_REQUEST)
         }
+    }
+
+    // Purchases of the file's date range that the file does not contain.
+    private fun findPurchasesNotInFile(fileName: String?, csvPurchases: List<CSVPurchase>): List<Long> {
+        val range = ImportDateRange.of(fileName, csvPurchases.map { it.dateOfPayment.toLocalDate() })
+            ?: return emptyList()
+        val filePurchaseIds = csvPurchases.map { it.externalOrderId }.toSet()
+        return cardmarketPurchaseRepository.findByDateOfPaymentBetween(range.start, range.end)
+            .map { it.externalOrderId }
+            .filterNot { it in filePurchaseIds }
+            .sorted()
     }
 
     @Transactional(readOnly = true)

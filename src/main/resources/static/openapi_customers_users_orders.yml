@@ -91,6 +91,17 @@ paths:
       summary: Upload a CSV file for database import
       description: Accepts a CSV file and imports its data into the database.
       operationId: importCSVData
+      parameters:
+        - name: replaceItems
+          in: query
+          required: false
+          description: >-
+            When true, orders that already exist (matched by externalOrderId) get their items
+            deleted and re-created from the file. Header fields, the invoice (number, PDF, sent date) and the customer e-mail stay unchanged.
+            Running it twice gives the same result.
+          schema:
+            type: boolean
+            default: false
       requestBody:
         required: true
         content:
@@ -108,19 +119,19 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/responseMessage'
+                $ref: '#/components/schemas/importResult'
         '400':
           description: Invalid input.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/responseMessage'
+                $ref: '#/components/schemas/importResult'
         '500':
           description: Server error.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/responseMessage'
+                $ref: '#/components/schemas/importResult'
 
   /v1/orders:
     get:
@@ -504,6 +515,25 @@ components:
         - orderId
         - createdAt
         - sent
+
+    importResult:
+      type: object
+      description: Result of a CSV import.
+      properties:
+        message:
+          type: string
+          example: CSV file import was successful.
+        notInFile:
+          type: array
+          description: >-
+            External order IDs that are in the database with a payment date inside the date range
+            of the file but not in the file. The range comes from the file name
+            (..._YYYY-MM-DD_YYYY-MM-DD.csv), otherwise from the first and last payment date in the file.
+          items:
+            type: integer
+            format: int64
+      required:
+        - message
 
     responseMessage:
       type: object

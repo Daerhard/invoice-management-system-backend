@@ -99,6 +99,48 @@ class EntityFactory {
             productId = productId,
         )
 
+        fun createCardmarketPurchase(
+            sellerUserName: String = "fakeSeller",
+            externalOrderId: Long = 1,
+            dateOfPayment: LocalDate = LocalDate.now(),
+            articleCount: Int = 1,
+            merchandiseValue: Double = 1.0,
+            shipmentCost: Double = 1.0,
+            trusteeFee: Double = 0.0,
+            totalValue: Double = 2.0,
+            currency: String = "EUR",
+            purchaseItems: MutableList<PurchaseItem> = mutableListOf(),
+        ) = CardmarketPurchase(
+            sellerUserName = sellerUserName,
+            externalOrderId = externalOrderId,
+            dateOfPayment = dateOfPayment,
+            articleCount = articleCount,
+            merchandiseValue = merchandiseValue,
+            shipmentCost = shipmentCost,
+            trusteeFee = trusteeFee,
+            totalValue = totalValue,
+            currency = currency,
+            purchaseItems = purchaseItems,
+        )
+
+        fun createPurchaseItem(
+            cardmarketPurchase: CardmarketPurchase = createCardmarketPurchase(),
+            count: Int = 1,
+            condition: String = "NM",
+            price: Double = 1.0,
+            isFirstEdition: Boolean = true,
+            card: Card = createCard(),
+            language: String = "German",
+        ) = PurchaseItem(
+            cardmarketPurchase = cardmarketPurchase,
+            count = count,
+            condition = condition,
+            price = price,
+            isFirstEdition = isFirstEdition,
+            card = card,
+            language = language,
+        )
+
         fun createInvoice(
             order: CardmarketOrder = createCardmarketOrder(),
             createdAt: Instant = Instant.now(),
