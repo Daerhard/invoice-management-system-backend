@@ -259,8 +259,9 @@ class PurchaseInvoiceServiceTest {
 
     @Test
     fun whenDeletePurchaseInvoiceItem_withItemNotBelongingToInvoice_thenReturn409() {
-        val invoice = createPurchaseInvoice()
-        val otherInvoice = createPurchaseInvoice(productName = "Other Invoice")
+        // Distinct ids: the service compares invoice ids, and an unsaved invoice has id 0.
+        val invoice = createPurchaseInvoice().apply { id = 1 }
+        val otherInvoice = createPurchaseInvoice(productName = "Other Invoice").apply { id = 2 }
         val item = createPurchaseInvoiceItem(invoice = otherInvoice)
 
         `when`(purchaseInvoiceRepository.findById(1)).thenReturn(Optional.of(invoice))

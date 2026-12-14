@@ -1,0 +1,40 @@
+name: CI
+
+# Builds the backend and runs all tests. Repository tests start MySQL through Testcontainers,
+# which needs the Docker daemon of the GitHub-hosted runner.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "23"
+
+      # bundleOpenApi runs npx swagger-cli bundle before the OpenAPI code generation.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build and test
+        run: ./gradlew --no-daemon build
+
+      - name: Bundled openapi.yml is committed and up to date
+        run: git diff --exit-code -- src/main/resources/static/openapi.yml
