@@ -53,7 +53,7 @@ class EMailServiceManager(
     fun sendEmail(invoice: Invoice) {
         val receiver = invoice.order.customer.email.takeIf { it != null }
             ?: throw IllegalArgumentException("Customer has no email address.")
-        val user = userRepository.findAll().first().takeIf { it != null }
+        val user = userRepository.findAll().firstOrNull()
                 ?: throw IllegalStateException("No sender user found in the database.")
         val sender = user.email
 
