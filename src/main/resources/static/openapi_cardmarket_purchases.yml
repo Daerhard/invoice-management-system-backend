@@ -17,6 +17,17 @@ paths:
       summary: Upload a CSV file for cardmarket purchases import
       description: Accepts a CSV file and imports cardmarket purchase data into the database.
       operationId: importCSVPurchaseData
+      parameters:
+        - name: replaceItems
+          in: query
+          required: false
+          description: >-
+            When true, purchases that already exist (matched by externalOrderId) get their items
+            deleted and re-created from the file. Header fields stay unchanged.
+            Running it twice gives the same result.
+          schema:
+            type: boolean
+            default: false
       requestBody:
         required: true
         content:
@@ -34,19 +45,19 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/responseMessage'
+                $ref: './openapi_customers_users_orders.yml#/components/schemas/importResult'
         '400':
           description: Invalid input.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/responseMessage'
+                $ref: './openapi_customers_users_orders.yml#/components/schemas/importResult'
         '500':
           description: Server error.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/responseMessage'
+                $ref: './openapi_customers_users_orders.yml#/components/schemas/importResult'
 
   /v1/purchases:
     get:

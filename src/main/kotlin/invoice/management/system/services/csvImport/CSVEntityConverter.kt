@@ -16,26 +16,48 @@ class CSVEntityConverter(
     private val cardmarketPurchaseRepository: CardmarketPurchaseRepository,
 ) {
 
+    /**
+     * Saves new orders. With [replaceItems] an order that exists already gets its items rebuilt from
+     * the file; its header fields and its invoice stay as they are.
+     */
     @Transactional
-    fun convertCSVOrders(csvOrder: List<CSVOrder>) {
+    fun convertCSVOrders(csvOrder: List<CSVOrder>, replaceItems: Boolean = false) {
         csvOrder.forEach { csvOrder ->
             val customer = when (val existingCustomer = customerRepository.findByUserName(csvOrder.username)) {
                 null -> createNewCustomer(csvOrder)
                 else -> updateExistingCustomer(existingCustomer, csvOrder)
             }
-            cardMarketOrderRepository.findByExternalOrderId(csvOrder.externalOrderId) ?: createNewCardmarketOrder(
-                csvOrder,
-                customer
-            )
+            val existingOrder = cardMarketOrderRepository.findByExternalOrderId(csvOrder.externalOrderId)
+            when {
+                existingOrder == null -> createNewCardmarketOrder(csvOrder, customer)
+                replaceItems -> replaceOrderItems(existingOrder, csvOrder)
+            }
         }
     }
 
+    /** Same as [convertCSVOrders] for purchases. */
     @Transactional
-    fun convertCSVPurchases(csvPurchases: List<CSVPurchase>) {
+    fun convertCSVPurchases(csvPurchases: List<CSVPurchase>, replaceItems: Boolean = false) {
         csvPurchases.forEach { csvPurchase ->
-            cardmarketPurchaseRepository.findByExternalOrderId(csvPurchase.externalOrderId)
-                ?: createNewCardmarketPurchase(csvPurchase)
+            val existingPurchase = cardmarketPurchaseRepository.findByExternalOrderId(csvPurchase.externalOrderId)
+            when {
+                existingPurchase == null -> createNewCardmarketPurchase(csvPurchase)
+                replaceItems -> replacePurchaseItems(existingPurchase, csvPurchase)
+            }
         }
+    }
+
+    // orphanRemoval deletes the old items on flush.
+    private fun replaceOrderItems(cardmarketOrder: CardmarketOrder, csvOrder: CSVOrder) {
+        cardmarketOrder.orderItems.clear()
+        cardmarketOrder.orderItems.addAll(createOrderItems(cardmarketOrder, csvOrder))
+        cardMarketOrderRepository.save(cardmarketOrder)
+    }
+
+    private fun replacePurchaseItems(purchase: CardmarketPurchase, csvPurchase: CSVPurchase) {
+        purchase.purchaseItems.clear()
+        purchase.purchaseItems.addAll(createPurchaseItems(purchase, csvPurchase))
+        cardmarketPurchaseRepository.save(purchase)
     }
 
     private fun createNewCustomer(csvOrder: CSVOrder): Customer {

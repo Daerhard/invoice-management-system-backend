@@ -1,6 +1,6 @@
 package invoice.management.system.services.csvImport
 
-import com.opencsv.CSVParserBuilder
+import com.opencsv.CSVParser
 import com.opencsv.CSVReaderBuilder
 import invoice.management.system.services.orderItemDescription.DescriptionDetail
 import invoice.management.system.services.orderItemDescription.OrderItemDescriptionService
@@ -14,25 +14,23 @@ import java.time.format.DateTimeFormatter
 @Service
 class CSVTranslationService {
 
-    companion object {
-        private val CSV_PARSER = CSVParserBuilder().withSeparator(';').build()
-    }
-
     fun translateOrders(file: Resource): List<CSVOrder> {
+        val csvParser = CSVSeparator.parserFor(file)
         return file.inputStream.use { inputStream ->
-            translateCSV(InputStreamReader(inputStream)) { fields -> parseOrder(fields) }
+            translateCSV(InputStreamReader(inputStream), csvParser) { fields -> parseOrder(fields) }
         }
     }
 
     fun translatePurchases(file: Resource): List<CSVPurchase> {
+        val csvParser = CSVSeparator.parserFor(file)
         return file.inputStream.use { inputStream ->
-            translateCSV(InputStreamReader(inputStream)) { fields -> parsePurchase(fields) }
+            translateCSV(InputStreamReader(inputStream), csvParser) { fields -> parsePurchase(fields) }
         }
     }
 
-    private fun <T> translateCSV(reader: Reader, parseRow: (Array<String>) -> T): List<T> {
+    private fun <T> translateCSV(reader: Reader, csvParser: CSVParser, parseRow: (Array<String>) -> T): List<T> {
         return CSVReaderBuilder(reader)
-            .withCSVParser(CSV_PARSER)
+            .withCSVParser(csvParser)
             .build()
             .use { csvReader ->
                 csvReader.readAll()

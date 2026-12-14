@@ -1,6 +1,6 @@
 package invoice.management.system.services.csvImport
 
-import com.opencsv.CSVParserBuilder
+import com.opencsv.CSVParser
 import com.opencsv.CSVReaderBuilder
 import org.springframework.core.io.Resource
 import org.springframework.stereotype.Service
@@ -55,15 +55,17 @@ class CSVSchemaValidationService {
     }
 
     fun validateSchema(file: Resource): List<String> {
+        val csvParser = CSVSeparator.parserFor(file)
         val schema = file.inputStream.use { inputStream ->
-            extractSchema(InputStreamReader(inputStream))
+            extractSchema(InputStreamReader(inputStream), csvParser)
         }
         return validateAgainst(schema, EXPECTED_ORDER_SCHEMA)
     }
 
     fun validatePurchaseSchema(file: Resource): List<String> {
+        val csvParser = CSVSeparator.parserFor(file)
         val schema = file.inputStream.use { inputStream ->
-            extractSchema(InputStreamReader(inputStream))
+            extractSchema(InputStreamReader(inputStream), csvParser)
         }
         return validateAgainst(schema, EXPECTED_PURCHASE_SCHEMA)
     }
@@ -83,8 +85,7 @@ class CSVSchemaValidationService {
         return errors
     }
 
-    private fun extractSchema(reader: Reader): Array<out String> {
-        val csvParser = CSVParserBuilder().withSeparator(';').build()
+    private fun extractSchema(reader: Reader, csvParser: CSVParser): Array<out String> {
         return CSVReaderBuilder(reader)
             .withCSVParser(csvParser)
             .build()
